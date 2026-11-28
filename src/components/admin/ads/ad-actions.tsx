@@ -265,6 +265,34 @@ export function CreativePreview({ creative }: { creative: NonNullable<AdminAd["c
  * True when a creative image or click-through uses a non-https scheme
  * (javascript:, http:, data:…). A bare Cloudinary public id is NOT unsafe.
  */
+/**
+ * Small queue-row thumbnail: the first image creative, loaded only from a
+ * trusted https host (same rule as CreativePreview). Anything else shows a
+ * plain label — the detail page explains why.
+ */
+export function CreativeThumb({ ad }: { ad: AdminAd }) {
+  const [broken, setBroken] = useState(false)
+  const creative = (ad.creatives ?? []).find((c) => c.mediaType === "image") ?? ad.creatives?.[0]
+  const src = (creative?.cloudinaryPublicId ?? "").trim()
+  const show = classifyCreativeSrc(src) === "https" && TRUSTED_IMAGE_HOSTS.includes(imageHost(src)) && !broken
+  if (show) {
+    return (
+      <img
+        src={src}
+        alt="Ad creative"
+        referrerPolicy="no-referrer"
+        className="h-10 w-16 border border-brand-border object-cover"
+        onError={() => setBroken(true)}
+      />
+    )
+  }
+  return (
+    <span className="inline-flex h-10 w-16 items-center justify-center gap-1 border border-dashed border-brand-border text-[10px] text-brand-secondary/55">
+      <ImageOff className="h-3 w-3" /> {creative ? (broken ? "Failed" : "View") : "No image"}
+    </span>
+  )
+}
+
 export function hasUnsafeCreative(ad: AdminAd) {
   return (ad.creatives ?? []).some(
     (c) => classifyCreativeSrc(c.cloudinaryPublicId) === "unsafe" || (!!c.targetUrl && !isSafeHttpsUrl(c.targetUrl)),

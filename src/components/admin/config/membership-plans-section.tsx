@@ -106,6 +106,9 @@ export function MembershipPlansSection() {
     {
       key: "features",
       header: "Features",
+      // The feature list is the only long column — let it wrap so the row
+      // actions stay on screen instead of scrolling off to the right.
+      className: "min-w-48 max-w-xs whitespace-normal",
       render: (p) => (
         <span className="text-xs text-brand-secondary/70">
           {Object.entries(p.features ?? {}).filter(([, on]) => on).map(([k]) => featureLabel(k)).join(", ") || "—"}

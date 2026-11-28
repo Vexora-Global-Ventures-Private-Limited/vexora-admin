@@ -132,7 +132,7 @@ function TemplatesList() {
         <div role="status" className="flex items-start gap-2 border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           {missingWhatsappNames} WhatsApp template{missingWhatsappNames === 1 ? " has" : "s have"} no approved template name — WhatsApp
-          messages for {missingWhatsappNames === 1 ? "it" : "them"} can&apos;t be delivered until one is set.
+          messages for {missingWhatsappNames === 1 ? "it" : "them"}{" "}can&apos;t be delivered until one is set.
         </div>
       )}
 
