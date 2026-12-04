@@ -58,12 +58,10 @@ const TOPBAR_SUBTITLE: Record<string, string> = {
 
 export default function PortalLayout({ children }: { children: React.ReactNode }) {
   const { ready, adminUser, elevated } = useAdminGuard()
-  // Clears the real accessToken (localStorage), not just the cached
-  // adminUser display state — the raw zustand store's logout() alone would
-  // leave a still-valid 8h bearer token sitting in localStorage after
-  // "Sign out" (no server-side revoke exists for it either — admin_auth.json
-  // has no logout endpoint, so the token would keep working until it
-  // naturally expires).
+  // Revokes the token server-side (POST /admin/auth/logout) and then clears
+  // the real accessToken (localStorage), not just the cached adminUser
+  // display state — the raw zustand store's logout() alone would leave a
+  // bearer token sitting in localStorage after "Sign out".
   const { logout } = useAdminAuth()
   const pathname = usePathname()
   // Real queue depths for the sidebar badges — the same cached query the

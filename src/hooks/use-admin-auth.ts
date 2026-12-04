@@ -2,8 +2,9 @@
 
 import { clearReturnTo } from "@/lib/return-to"
 import { useCallback } from "react"
-import { useLoginMutation, useTotpEnrollMutation, useTotpVerifyMutation, type ApiAdmin } from "@/store/api/adminAuthApi"
+import { useLoginMutation, useLogoutMutation, useTotpEnrollMutation, useTotpVerifyMutation, type ApiAdmin } from "@/store/api/adminAuthApi"
 import {
+  getAccessToken,
   setAccessToken,
   clearAccessToken,
   setTempToken,
@@ -49,6 +50,7 @@ export function useAdminAuth() {
   const [loginMutation, loginState] = useLoginMutation()
   const [totpEnrollMutation, enrollState] = useTotpEnrollMutation()
   const [totpVerifyMutation, verifyState] = useTotpVerifyMutation()
+  const [logoutMutation] = useLogoutMutation()
 
   // Step 1 — password. Stashes the 10-minute tempToken (and the enrollment
   // QR, if this is a first-ever login) for the /totp screen to pick up.
@@ -114,10 +116,16 @@ export function useAdminAuth() {
     [totpVerifyMutation, markTotpVerified],
   )
 
-  // admin_auth.json has no logout endpoint — 8h session, no refresh token
-  // (PARTNER-AUTH-INTEGRATION.md §4) — so clearing the local token *is* the
-  // whole logout.
-  const logout = useCallback(() => {
+  // Sign out: first revoke this token on the server (POST /admin/auth/logout,
+  // P0-7), so a copied token stops working at once instead of living out its
+  // 8 hours — then clear everything local. The server call is best-effort and
+  // capped at 4s: a slow or failed request must never trap an admin in a
+  // session they asked to leave (the token still expires on its own).
+  const logout = useCallback(async () => {
+    if (getAccessToken()) {
+      const revoke = logoutMutation().unwrap().catch(() => undefined)
+      await Promise.race([revoke, new Promise((resolve) => setTimeout(resolve, 4000))])
+    }
     clearReturnTo()
     clearAccessToken()
     clearTempToken()
@@ -126,7 +134,7 @@ export function useAdminAuth() {
     // Drop every cached admin response so nothing from this session is
     // still in memory for whoever signs in next on this tab.
     dispatch(baseApi.util.resetApiState())
-  }, [clearAdminUser, dispatch])
+  }, [clearAdminUser, dispatch, logoutMutation])
 
   return {
     login,
