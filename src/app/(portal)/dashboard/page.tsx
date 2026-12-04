@@ -52,17 +52,17 @@ export default function DashboardPage() {
   const byTier = dashCounts(data, "memberships.byTier")
 
   const queues = [
-    { label: "Listing approvals", count: dashValue(data, "listings.moderationQueue"), href: ROUTES.listings, icon: Building2 },
-    { label: "KYC review", count: dashValue(data, "queues.kyc"), href: ROUTES.kyc, icon: BadgeCheck },
-    { label: "Ad approvals", count: dashValue(data, "queues.ads"), href: ROUTES.ads, icon: Megaphone },
-    { label: "Abuse reports", count: dashValue(data, "abuse.open"), href: ROUTES.abuse, icon: ShieldAlert },
+    { label: "Listing approvals", one: "listing approval", many: "listing approvals", count: dashValue(data, "listings.moderationQueue"), href: ROUTES.listings, icon: Building2 },
+    { label: "KYC review", one: "KYC review", many: "KYC reviews", count: dashValue(data, "queues.kyc"), href: ROUTES.kyc, icon: BadgeCheck },
+    { label: "Ad approvals", one: "ad approval", many: "ad approvals", count: dashValue(data, "queues.ads"), href: ROUTES.ads, icon: Megaphone },
+    { label: "Abuse reports", one: "abuse report", many: "abuse reports", count: dashValue(data, "abuse.open"), href: ROUTES.abuse, icon: ShieldAlert },
   ]
   // "Open queue items" opens the queue that has work waiting: the only one if
   // just one does, else the busiest; nothing waiting → the queue row below.
   const busiestQueue = queues.filter((q) => (q.count ?? 0) > 0).sort((a, b) => (b.count ?? 0) - (a.count ?? 0))[0]
   const openQueueHref = busiestQueue?.href ?? "#queues-heading"
   const openQueueHint = busiestQueue
-    ? `${queues.filter((q) => (q.count ?? 0) > 0).map((q) => `${formatCount(q.count ?? 0)} ${q.label.toLowerCase()}`).join(" · ")}`
+    ? `${queues.filter((q) => (q.count ?? 0) > 0).map((q) => `${formatCount(q.count ?? 0)} ${q.count === 1 ? q.one : q.many}`).join(" · ")}`
     : undefined
 
   return (

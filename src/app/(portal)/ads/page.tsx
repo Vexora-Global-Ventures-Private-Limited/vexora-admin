@@ -14,6 +14,7 @@ import {
   adProductLabel,
   adStatusLabel,
   adTarget,
+  CreativeThumb,
   hasUnsafeCreative,
   runWindowEnded,
   useAdActions,
@@ -52,6 +53,7 @@ export default function AdsPage() {
         </Link>
       ),
     },
+    { key: "creative", header: "Creative", render: (a) => <CreativeThumb ad={a} /> },
     {
       key: "target",
       header: "Target",

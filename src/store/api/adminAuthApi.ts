@@ -67,7 +67,12 @@ export const adminAuthApi = baseApi.injectEndpoints({
     totpVerify: builder.mutation<AdminTotpVerifyResponse, AdminTotpVerifyRequest>({
       query: (body) => ({ url: "/api/v1/admin/auth/totp/verify", method: "POST", body }),
     }),
+    // P0-7 (added to the API on 2026-11-30): revokes exactly the bearer token
+    // sent with it, server-side. Response: { loggedOut: true }.
+    logout: builder.mutation<{ data: { loggedOut: boolean } }, void>({
+      query: () => ({ url: "/api/v1/admin/auth/logout", method: "POST" }),
+    }),
   }),
 })
 
-export const { useLoginMutation, useTotpEnrollMutation, useTotpVerifyMutation } = adminAuthApi
+export const { useLoginMutation, useTotpEnrollMutation, useTotpVerifyMutation, useLogoutMutation } = adminAuthApi

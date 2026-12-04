@@ -71,9 +71,9 @@ export function AuditDiff({ before, after }: { before?: unknown; after?: unknown
       {(showAll ? keys : keys.slice(0, MAX_KEYS)).map((k) => (
         <li key={k} className="break-words">
           <span className="font-semibold text-brand-secondary">{k}</span>:{" "}
-          {b && <Value value={b[k]} className="text-red-700/80 line-through decoration-red-300" />}
+          {b && <Value value={b[k]} className="text-red-700/80 line-through decoration-red-300 dark:text-red-300 dark:decoration-red-400/60" />}
           {b && " → "}
-          <Value value={a?.[k]} className="text-emerald-700" />
+          <Value value={a?.[k]} className="text-emerald-700 dark:text-emerald-300" />
         </li>
       ))}
       {keys.length > MAX_KEYS && (

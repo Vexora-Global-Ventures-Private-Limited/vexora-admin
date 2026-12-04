@@ -42,28 +42,26 @@ function canSee(item: AdminNavItem, role: AdminRole) {
 }
 
 const TOPBAR_SUBTITLE: Record<string, string> = {
-  dashboard: "Platform-wide health & pending approvals — G1",
-  users: "Search, suspend & reinstate — G2",
-  "payment-ops": "Stuck orders: activate or reject — G3",
-  listings: "Approve · reject · extend · remove — G4",
-  kyc: "KYC review + Verified / Verified Developer badges — G5",
-  ads: "Creative review vs. slot specs — G6",
-  templates: "Notification copy per event × channel, versioned — G7",
-  reports: "Platform analytics & exportable summaries — G11",
-  config: "Live-edit pricing & quotas — G8",
-  abuse: "48h SLA resolution queue — G9",
-  payments: "Payment log & audit trail — G10",
+  dashboard: "Platform-wide health & pending approvals",
+  users: "Search, suspend & reinstate",
+  "payment-ops": "Stuck orders: activate or reject",
+  listings: "Approve · reject · extend · remove",
+  kyc: "KYC review + Verified / Verified Developer badges",
+  ads: "Creative review vs. slot specs",
+  templates: "Notification copy per event × channel, versioned",
+  reports: "Platform analytics & exportable summaries",
+  config: "Live-edit pricing & quotas",
+  abuse: "48h SLA resolution queue",
+  payments: "Payment log & audit trail",
   admins: "Admin accounts & two-factor recovery",
 }
 
 export default function PortalLayout({ children }: { children: React.ReactNode }) {
   const { ready, adminUser, elevated } = useAdminGuard()
-  // Clears the real accessToken (localStorage), not just the cached
-  // adminUser display state — the raw zustand store's logout() alone would
-  // leave a still-valid 8h bearer token sitting in localStorage after
-  // "Sign out" (no server-side revoke exists for it either — admin_auth.json
-  // has no logout endpoint, so the token would keep working until it
-  // naturally expires).
+  // Revokes the token server-side (POST /admin/auth/logout) and then clears
+  // the real accessToken (localStorage), not just the cached adminUser
+  // display state — the raw zustand store's logout() alone would leave a
+  // bearer token sitting in localStorage after "Sign out".
   const { logout } = useAdminAuth()
   const pathname = usePathname()
   // Real queue depths for the sidebar badges — the same cached query the
