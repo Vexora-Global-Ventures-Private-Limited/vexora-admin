@@ -156,7 +156,8 @@ function AuditLog() {
           </span>
         ),
     },
-    { key: "action", header: "Action", render: (a) => <code className="text-[11px] text-brand-primary-dark">{a.action}</code> },
+    // Wraps at the dots/underscores instead of being cut off on narrow screens (5 Dec test).
+    { key: "action", header: "Action", className: "min-w-32 max-w-48 whitespace-normal", render: (a) => <code className="break-all text-[11px] text-brand-primary-dark">{a.action}</code> },
     {
       key: "entity",
       header: "Entity",

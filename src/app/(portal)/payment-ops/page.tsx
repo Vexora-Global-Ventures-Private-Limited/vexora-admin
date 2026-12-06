@@ -164,7 +164,7 @@ export default function PaymentOpsPage() {
   const [view, setView] = useState<"stuck" | "rejected" | "all">("stuck")
   const [byIdOpen, setByIdOpen] = useState(false)
   const [page, setPage] = useState(1)
-  const { data, isLoading, isFetching, error, refetch } = useGetStuckOrdersQuery(
+  const { data, currentData, isLoading, isFetching, error, refetch } = useGetStuckOrdersQuery(
     { olderThanMinutes: Number(age), page, limit: PAGE_SIZE },
     { refetchOnMountOrArgChange: true },
   )
@@ -187,7 +187,11 @@ export default function PaymentOpsPage() {
       return next
     })
 
-  const serverOrders = data?.orders ?? []
+  // currentData, not data: while the next page loads (slow — every row is
+  // checked live on Razorpay) `data` still holds the previous page, which
+  // looked like "page 2 repeats page 1" in the 5 Dec test.
+  const pageLoading = isFetching && !currentData
+  const serverOrders = currentData?.orders ?? []
   // Server rows (already-rejected ones keep their reason), plus rejected
   // orders remembered here that the stuck list no longer returns.
   // The stuck list only returns `processing` orders, so one that's there
@@ -433,13 +437,13 @@ export default function PaymentOpsPage() {
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <SummaryTile label="Stuck orders" value={data ? String(data.total) : "—"} hint={data && data.total > PAGE_SIZE ? `showing ${serverOrders.length}` : undefined} tone="warning" />
+        <SummaryTile label="Stuck orders" value={data ? String(data.total) : "—"} hint={data && data.total > PAGE_SIZE ? `page ${page} of ${totalPages}` : undefined} tone="warning" />
         {hasLive ? (
-          <SummaryTile label="Paid on Razorpay" value={String(paidCount)} hint="captured — ready to activate" tone={paidCount ? "success" : undefined} />
+          <SummaryTile label="Paid on Razorpay" value={String(paidCount)} hint={totalPages > 1 ? "on this page — check other pages too" : "captured — ready to activate"} tone={paidCount ? "success" : undefined} />
         ) : (
           <SummaryTile label="Waiting to confirm" value={data ? formatPaise(pendingPaise) : "—"} hint="on this page" />
         )}
-        <SummaryTile label="Demo orders" value={data ? String(demoCount) : "—"} hint="never sent to Razorpay — reject" />
+        <SummaryTile label="Demo orders" value={currentData ? String(demoCount) : "—"} hint={totalPages > 1 ? "on this page — never sent to Razorpay" : "never sent to Razorpay — reject"} />
         <SummaryTile label="Rejected" value={String(rejectedCount)} hint="can be deleted" tone={rejectedCount ? "danger" : undefined} />
       </div>
 
@@ -447,9 +451,9 @@ export default function PaymentOpsPage() {
         <div role="tablist" aria-label="Order view" className="inline-flex border border-brand-border bg-card p-0.5">
           {(
             [
-              ["stuck", `Stuck (${stuckRows.length})`],
+              ["stuck", `Stuck${pageLoading ? "" : ` (${stuckRows.length}${totalPages > 1 ? " on page" : ""})`}`],
               ["rejected", `Rejected (${rejectedCount})`],
-              ["all", `All (${orders.length})`],
+              ["all", `All${pageLoading ? "" : ` (${orders.length}${totalPages > 1 ? " on page" : ""})`}`],
             ] as const
           ).map(([value, label]) => (
             <button
@@ -503,7 +507,7 @@ export default function PaymentOpsPage() {
         }}
       />
 
-      <QueryState isLoading={isLoading} error={error} onRetry={refetch} isFetching={isFetching}>
+      <QueryState isLoading={isLoading || pageLoading} error={error} onRetry={refetch} isFetching={isFetching}>
         <DataTable
           columns={columns}
           rows={visible}
@@ -521,7 +525,7 @@ export default function PaymentOpsPage() {
                 : "Nothing to show."
           }
         />
-        {data && orders.length === 0 && page > 1 && (
+        {currentData && orders.length === 0 && page > 1 && (
           <p className="text-xs text-brand-secondary/60">
             Nothing on page {page} any more — orders were activated in the meantime.{" "}
             <button type="button" className="font-semibold underline" onClick={() => setPage(1)}>
