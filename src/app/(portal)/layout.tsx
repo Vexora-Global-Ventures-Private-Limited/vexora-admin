@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation"
 import {
   LayoutDashboard, Users, Wallet, Building2, BadgeCheck,
   Megaphone, SlidersHorizontal, ShieldAlert, Receipt, BarChart3,
-  MessageSquareText,
+  MessageSquareText, UserCog,
 } from "lucide-react"
 import { AdminShell, type AdminNavItem } from "@/components/admin/admin-shell"
 import { useAdminGuard } from "@/lib/use-admin-guard"
@@ -32,6 +32,9 @@ const NAV_ITEMS: AdminNavItem[] = [
   { id: "config", label: "Platform config", icon: SlidersHorizontal, href: ROUTES.config },
   { id: "abuse", label: "Abuse queue", icon: ShieldAlert, href: ROUTES.abuse, roles: MODERATION_ROLES },
   { id: "payments", label: "Payments & audit", icon: Receipt, href: ROUTES.payments },
+  // super_admin only — reset-2fa is requireRole("super_admin"); an empty
+  // roles list hides it from every other role (canSee lets super_admin through).
+  { id: "admins", label: "Admins", icon: UserCog, href: ROUTES.admins, roles: [] },
 ]
 
 function canSee(item: AdminNavItem, role: AdminRole) {
@@ -39,27 +42,26 @@ function canSee(item: AdminNavItem, role: AdminRole) {
 }
 
 const TOPBAR_SUBTITLE: Record<string, string> = {
-  dashboard: "Platform-wide health & pending approvals — G1",
-  users: "Search, suspend & reinstate — G2",
-  "payment-ops": "Stuck orders & manual activation — G3",
-  listings: "Approve · reject · extend · remove — G4",
-  kyc: "KYC review + Verified / Featured badges — G5",
-  ads: "Creative review vs. slot specs — G6",
-  templates: "Notification copy per event × channel, versioned — G7",
-  reports: "Platform analytics & exportable summaries — G11",
-  config: "Live-edit pricing & quotas — G8",
-  abuse: "48h SLA resolution queue — G9",
-  payments: "Payment log & audit trail — G10",
+  dashboard: "Platform-wide health & pending approvals",
+  users: "Search, suspend & reinstate",
+  "payment-ops": "Stuck orders: activate or reject",
+  listings: "Approve · reject · extend · remove",
+  kyc: "KYC review + Verified / Verified Developer badges",
+  ads: "Creative review vs. slot specs",
+  templates: "Notification copy per event × channel, versioned",
+  reports: "Platform analytics & exportable summaries",
+  config: "Live-edit pricing & quotas",
+  abuse: "48h SLA resolution queue",
+  payments: "Payment log & audit trail",
+  admins: "Admin accounts & two-factor recovery",
 }
 
 export default function PortalLayout({ children }: { children: React.ReactNode }) {
   const { ready, adminUser, elevated } = useAdminGuard()
-  // Clears the real accessToken (localStorage), not just the cached
-  // adminUser display state — the raw zustand store's logout() alone would
-  // leave a still-valid 8h bearer token sitting in localStorage after
-  // "Sign out" (no server-side revoke exists for it either — admin_auth.json
-  // has no logout endpoint, so the token would keep working until it
-  // naturally expires).
+  // Revokes the token server-side (POST /admin/auth/logout) and then clears
+  // the real accessToken (localStorage), not just the cached adminUser
+  // display state — the raw zustand store's logout() alone would leave a
+  // bearer token sitting in localStorage after "Sign out".
   const { logout } = useAdminAuth()
   const pathname = usePathname()
   // Real queue depths for the sidebar badges — the same cached query the

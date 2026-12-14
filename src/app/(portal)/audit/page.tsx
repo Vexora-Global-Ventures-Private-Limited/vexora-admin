@@ -149,24 +149,26 @@ function AuditLog() {
         a.adminUserId === me?.id ? (
           <span className="font-bold text-brand-secondary">You</span>
         ) : (
-          // There's no admin directory endpoint, so other admins show by id.
-          <span className="font-mono text-[10px] text-brand-secondary/60" title="Another admin (no admin directory API yet)">
-            {a.adminUserId}
+          // There's no admin directory endpoint (D13), so other admins show by a
+          // short id; the full id is in the tooltip for searching the audit log.
+          <span className="whitespace-nowrap font-mono text-[10px] text-brand-secondary/60" title={`Another admin — id ${a.adminUserId} (no admin directory API yet)`}>
+            Admin …{a.adminUserId.slice(-6)}
           </span>
         ),
     },
-    { key: "action", header: "Action", render: (a) => <code className="text-[11px] text-brand-primary-dark">{a.action}</code> },
+    // Wraps at the dots/underscores instead of being cut off on narrow screens (5 Dec test).
+    { key: "action", header: "Action", className: "min-w-32 max-w-48 whitespace-normal", render: (a) => <code className="break-all text-[11px] text-brand-primary-dark">{a.action}</code> },
     {
       key: "entity",
       header: "Entity",
       render: (a) => (
         <div>
           <div className="text-xs font-semibold text-brand-secondary">{a.entityType}</div>
-          <div className="font-mono text-[10px] text-brand-secondary/50">{a.entityId}</div>
+          <div className="font-mono text-[10px] text-brand-secondary/50" title={a.entityId}>…{a.entityId.slice(-8)}</div>
         </div>
       ),
     },
-    { key: "change", header: "Change", className: "min-w-[220px]", render: (a) => <AuditDiff before={a.before} after={a.after} /> },
+    { key: "change", header: "Change", className: "min-w-[220px] max-w-md whitespace-normal", render: (a) => <AuditDiff before={a.before} after={a.after} /> },
     { key: "ip", header: "IP", render: (a) => <span className="text-brand-secondary/55">{a.ip ?? "—"}</span> },
   ]
 
