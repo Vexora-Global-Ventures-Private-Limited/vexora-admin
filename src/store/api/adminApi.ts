@@ -83,6 +83,8 @@ export type AdminListing = {
   rejectionReason?: string
   createdAt: string
   updatedAt: string
+  /** Queue rows only (backend, 14 Dec 2026): the seller's amenities, resolved, active-only; [] if none picked. */
+  amenities?: { _id: string; name: string; icon: string; category?: string }[]
   [key: string]: unknown
 }
 

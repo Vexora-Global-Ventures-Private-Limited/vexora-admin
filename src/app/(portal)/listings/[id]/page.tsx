@@ -78,6 +78,25 @@ export default function ListingDetailPage({ params }: { params: Promise<{ id: st
               </div>
             </div>
 
+            <div className="mt-4">
+              <div className="text-[10px] uppercase tracking-wide text-brand-secondary/50">
+                Amenities claimed by the seller{listing.amenities?.length ? ` (${listing.amenities.length})` : ""}
+              </div>
+              {!listing.amenities ? (
+                <p className="mt-1 text-xs text-brand-secondary/55">Not sent by the API.</p>
+              ) : listing.amenities.length === 0 ? (
+                <p className="mt-1 text-xs text-brand-secondary/55">None picked.</p>
+              ) : (
+                <ul className="mt-1.5 flex flex-wrap gap-1.5">
+                  {listing.amenities.map((a) => (
+                    <li key={a._id} className="border border-brand-border-light bg-brand-surface/40 px-2 py-0.5 text-xs text-brand-secondary/80">
+                      {a.name}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
             {listing.description && (
               <div className="mt-4">
                 <div className="text-[10px] uppercase tracking-wide text-brand-secondary/50">Description</div>

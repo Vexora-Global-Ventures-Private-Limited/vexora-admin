@@ -24,6 +24,11 @@ export const ROUTES = {
 
   reports: "/reports",
 
+  leads: "/leads",
+  leadDetail: (id: string) => `/leads/${id}`,
+  leadsCallbackQueue: "/leads/callback-queue",
+  leadsReports: "/leads/reports",
+
   config: "/config",
 
   abuse: "/abuse",

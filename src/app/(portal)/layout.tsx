@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation"
 import {
   LayoutDashboard, Users, Wallet, Building2, BadgeCheck,
   Megaphone, SlidersHorizontal, ShieldAlert, Receipt, BarChart3,
-  MessageSquareText, UserCog,
+  MessageSquareText, UserCog, Inbox,
 } from "lucide-react"
 import { AdminShell, type AdminNavItem } from "@/components/admin/admin-shell"
 import { useAdminGuard } from "@/lib/use-admin-guard"
@@ -23,6 +23,8 @@ const MODERATION_ROLES: AdminRole[] = ["moderator"]
 const NAV_ITEMS: AdminNavItem[] = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, href: ROUTES.dashboard },
   { id: "users", label: "Users", icon: Users, href: ROUTES.users },
+  // CRM spec §7 (Part E). Finance only gets the reports, so its link lands there.
+  { id: "leads", label: "Leads", icon: Inbox, href: ROUTES.leads, roles: ["ops", "moderator", "finance"] },
   { id: "payment-ops", label: "Payment ops", icon: Wallet, href: ROUTES.paymentOps },
   { id: "listings", label: "Listings", icon: Building2, href: ROUTES.listings, roles: MODERATION_ROLES },
   { id: "kyc", label: "KYC & badges", icon: BadgeCheck, href: ROUTES.kyc },
@@ -44,6 +46,7 @@ function canSee(item: AdminNavItem, role: AdminRole) {
 const TOPBAR_SUBTITLE: Record<string, string> = {
   dashboard: "Platform-wide health & pending approvals",
   users: "Search, suspend & reinstate",
+  leads: "Platform-wide leads, callback queue & lead reports",
   "payment-ops": "Stuck orders: activate or reject",
   listings: "Approve · reject · extend · remove",
   kyc: "KYC review + Verified / Verified Developer badges",
@@ -83,6 +86,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
   }
   const navWithBadges = NAV_ITEMS.filter((item) => !adminUser || canSee(item, adminUser.role)).map((item) => ({
     ...item,
+    href: item.id === "leads" && adminUser?.role === "finance" ? ROUTES.leadsReports : item.href,
     badge: badges[item.id] || undefined,
   }))
 

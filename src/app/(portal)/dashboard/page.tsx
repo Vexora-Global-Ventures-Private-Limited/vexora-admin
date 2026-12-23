@@ -3,12 +3,15 @@
 import Link from "next/link"
 import {
   Users, UserX, Building2, Wallet, TrendingUp, Building, BadgeCheck, Megaphone, ShieldAlert, AlertTriangle, UserPlus,
+  PhoneCall, Hourglass,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { StatCard } from "@/components/admin/stat-card"
 import { useGetDashboardQuery } from "@/store/api/adminApi"
 import { getApiErrorMessage } from "@/lib/api-error"
 import { ROUTES } from "@/lib/routes"
+import { useCrmDemo } from "@/lib/crm/demo-mode"
+import { isCrmLive } from "@/lib/crm/live-features"
 import { dashCounts, dashSum, dashValue, formatCount, isPending, LISTING_STATUS_LABEL, TIER_LABEL } from "@/components/admin/dashboard/dashboard-utils"
 
 /**
@@ -22,6 +25,10 @@ export default function DashboardPage() {
     pollingInterval: 60_000,
     skipPollingIfUnfocused: true,
   })
+  // CRM spec §7 E11: shown once the backend sends these counts, or in CRM demo
+  // mode (baseApi adds them from the stand-in).
+  const crmDemo = useCrmDemo()
+  const showCrmTiles = crmDemo || isCrmLive("dashboardLeadCounts")
 
   if (isError && !data) {
     return (
@@ -123,6 +130,26 @@ export default function DashboardPage() {
           href={ROUTES.abuse}
         />
         <StatCard label="Open queue items" value={queueTotal} icon={ShieldAlert} loading={isLoading} href={openQueueHref} hint={openQueueHint} />
+        {showCrmTiles && (
+          <>
+            <StatCard
+              label="Callback queue"
+              value={dashValue(data, "leads.callbackQueue")}
+              icon={PhoneCall}
+              loading={isLoading}
+              href={ROUTES.leadsCallbackQueue}
+              hint={crmDemo ? "Callbacks & site visits not handled yet · demo data" : "Callbacks & site visits not handled yet"}
+            />
+            <StatCard
+              label="Sellers with waiting leads"
+              value={dashValue(data, "leads.undeliveredSellers")}
+              icon={Hourglass}
+              loading={isLoading}
+              href={`${ROUTES.leadsReports}?tab=undelivered`}
+              hint={crmDemo ? "Lapsed sellers to call about renewing · demo data" : "Lapsed sellers to call about renewing"}
+            />
+          </>
+        )}
       </div>
 
       <section aria-labelledby="queues-heading">
